@@ -63,7 +63,7 @@ jobs:
         run: npm ci
 
       - name: Syntax-check backend modules
-        run: find src -name "*.js" -exec node --check {} +
+        run: find src scripts -name "*.js" -exec node --check {} +
 
       - name: Validate OpenAPI specification module
         run: node -e "import('./src/lib/swagger.js').then(({ swaggerSpec }) => { if (!swaggerSpec?.openapi || !swaggerSpec?.paths) process.exit(1); console.log('OpenAPI paths:', Object.keys(swaggerSpec.paths).length); })"

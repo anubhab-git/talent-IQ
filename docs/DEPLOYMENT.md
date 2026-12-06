@@ -117,5 +117,6 @@ flowchart LR
 ## Production Considerations
 
 - **Render Free Tier Cold Starts**: Free Render web services spin down after inactivity; the first API request after idle time may take ~30–50 seconds.
+- **MongoDB Atlas M0 Keep-Alive**: Free M0 clusters pause after 60 days of inactivity. [.github/workflows/mongodb-keepalive.yml](../.github/workflows/mongodb-keepalive.yml) runs `npm run ping:db` ([backend/scripts/ping-db.js](../backend/scripts/ping-db.js)) every Monday at `09:00 UTC` (executing `db.admin().ping()` and a `findOne()` read on `users`). Add `DB_URL` under **GitHub Repository → Settings → Secrets and variables → Actions** to enable it.
 - **Public Piston API**: Code execution calls `https://emkc.org/api/v2/piston/execute` directly from users' browsers; high-traffic production usage may require self-hosting Piston behind a backend proxy.
 - **Swagger Exposure**: `/api-docs` is publicly accessible by default; restrict it by `NODE_ENV` in `backend/src/server.js` if API docs should remain private.

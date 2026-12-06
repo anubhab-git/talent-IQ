@@ -10,7 +10,8 @@ This document maps the actual repository layout, directories, entry points, and 
 talent-IQ/
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                  # GitHub Actions CI (frontend lint/build + backend syntax/spec)
+│       ├── ci.yml                  # GitHub Actions CI (frontend lint/build + backend syntax/spec)
+│       └── mongodb-keepalive.yml   # Weekly MongoDB Atlas M0 keep-alive cron workflow
 ├── .gitignore
 ├── LICENSE                         # MIT License (Copyright 2026 Anubhab Ghosh)
 ├── README.md                       # Primary repository overview & quickstart
@@ -20,6 +21,8 @@ talent-IQ/
 ├── backend/
 │   ├── .env.example                # Backend environment variable template
 │   ├── package.json                # Backend dependencies & scripts (ESM)
+│   ├── scripts/
+│   │   └── ping-db.js              # Lightweight MongoDB admin ping & findOne script
 │   └── src/
 │       ├── server.js               # Express app bootstrap, middleware, routes, DB startup
 │       ├── controllers/
