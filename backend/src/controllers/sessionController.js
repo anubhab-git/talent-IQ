@@ -145,13 +145,23 @@ export async function endSession(req, res) {
       return res.status(400).json({ message: "Session is already completed" });
     }
 
-    // delete stream video call
-    const call = streamClient.video.call("default", session.callId);
-    await call.delete({ hard: true });
+    if (session.callId) {
+      try {
+        // delete stream video call
+        const call = streamClient.video.call("default", session.callId);
+        await call.delete({ hard: true });
+      } catch (streamError) {
+        console.warn("Warning deleting Stream video call:", streamError.message);
+      }
 
-    // delete stream chat channel
-    const channel = chatClient.channel("messaging", session.callId);
-    await channel.delete();
+      try {
+        // delete stream chat channel
+        const channel = chatClient.channel("messaging", session.callId);
+        await channel.delete();
+      } catch (streamError) {
+        console.warn("Warning deleting Stream chat channel:", streamError.message);
+      }
+    }
 
     session.status = "completed";
     await session.save();
