@@ -50,6 +50,13 @@ cd frontend
 npm run build
 ```
 
+### GitHub Actions CI Pipeline
+
+Defined in [.github/workflows/ci.yml](../.github/workflows/ci.yml), running automatically on pushes to `main` / `feat/**` and pull requests targeting `main`:
+
+- **`frontend` job**: Installs dependencies (`npm ci`), runs `npm run lint`, and runs `npm run build` on Node 22.
+- **`backend` job**: Installs dependencies (`npm ci`), runs `find src -name "*.js" -exec node --check {} +`, and validates [backend/src/lib/swagger.js](../backend/src/lib/swagger.js) exports an OpenAPI spec.
+
 ---
 
 ## Manual Verification Workflows

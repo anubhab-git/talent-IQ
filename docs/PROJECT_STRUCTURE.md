@@ -8,6 +8,9 @@ This document maps the actual repository layout, directories, entry points, and 
 
 ```text
 talent-IQ/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                  # GitHub Actions CI (frontend lint/build + backend syntax/spec)
 ├── .gitignore
 ├── LICENSE                         # MIT License (Copyright 2026 Anubhab Ghosh)
 ├── README.md                       # Primary repository overview & quickstart
