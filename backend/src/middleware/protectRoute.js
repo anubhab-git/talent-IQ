@@ -1,6 +1,6 @@
 import { clerkClient } from "@clerk/express";
 import User from "../models/User.js";
-import { upsertStreamUser } from "../lib/stream.js";
+import { upsertAppUser } from "../lib/userSync.js";
 
 export const protectRoute = async (req, res, next) => {
   try {
@@ -25,17 +25,7 @@ export const protectRoute = async (req, res, next) => {
         "User";
       const profileImage = clerkUser.imageUrl || "";
 
-      user = await User.findOneAndUpdate(
-        { clerkId },
-        { $setOnInsert: { clerkId, email, name, profileImage } },
-        { upsert: true, new: true }
-      );
-
-      await upsertStreamUser({
-        id: clerkId.toString(),
-        name: user.name,
-        image: user.profileImage,
-      });
+      user = await upsertAppUser({ clerkId, email, name, profileImage });
     }
 
     // attach user to req

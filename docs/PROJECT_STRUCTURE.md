@@ -30,7 +30,8 @@ talent-IQ/
 │       │   ├── env.js              # dotenv loader & ENV export
 │       │   ├── inngest.js          # Inngest client & Clerk user sync/delete functions
 │       │   ├── stream.js           # StreamChat & StreamClient setup and user helpers
-│       │   └── swagger.js          # OpenAPI 3.0.3 specification for Swagger UI
+│       │   ├── swagger.js          # OpenAPI 3.0.3 specification for Swagger UI
+│       │   └── userSync.js         # Shared MongoDB + Stream user upsert helper
 │       ├── middleware/
 │       │   └── protectRoute.js     # Clerk requireAuth() + lazy MongoDB/Stream user sync
 │       ├── models/

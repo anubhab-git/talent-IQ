@@ -1,7 +1,8 @@
 import { Inngest } from "inngest";
 import { connectDB } from "./db.js";
 import User from "../models/User.js";
-import { deleteStreamUser, upsertStreamUser } from "./stream.js";
+import { deleteStreamUser } from "./stream.js";
+import { upsertAppUser } from "./userSync.js";
 
 export const inngest = new Inngest({ id: "talent-iq" });
 
@@ -16,23 +17,11 @@ const syncUser = inngest.createFunction(
     const email = email_addresses[0]?.email_address || `${id}@clerk.local`;
     const name = `${first_name || ""} ${last_name || ""}`.trim() || email.split("@")[0] || "User";
 
-    const newUser = {
+    await upsertAppUser({
       clerkId: id,
       email,
       name,
       profileImage: image_url || "",
-    };
-
-    await User.findOneAndUpdate(
-      { clerkId: id },
-      { $setOnInsert: newUser },
-      { upsert: true, new: true }
-    );
-
-    await upsertStreamUser({
-      id: newUser.clerkId.toString(),
-      name: newUser.name,
-      image: newUser.profileImage,
     });
   }
 );

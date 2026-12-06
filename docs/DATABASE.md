@@ -96,8 +96,7 @@ erDiagram
 ## Data Storage & Query Workflows
 
 1. **User Creation / Sync**:
-   - **Inngest (`clerk/user.created`)**: Runs `User.findOneAndUpdate({ clerkId: id }, { $setOnInsert: newUser }, { upsert: true, new: true })`.
-   - **Auth Middleware Fallback (`protectRoute.js`)**: Looks up `User.findOne({ clerkId })`; if absent, fetches profile via `clerkClient.users.getUser(clerkId)` and executes the same `$setOnInsert` upsert.
+   - **Inngest (`clerk/user.created`) & Auth Middleware Fallback (`protectRoute.js`)**: Both call `upsertAppUser()` (`backend/src/lib/userSync.js`), which runs `User.findOneAndUpdate({ $or: [{ clerkId }, { email }] }, { $set: { clerkId, email, name, profileImage } }, { upsert: true, new: true })` (with a retry without `upsert` on concurrent `E11000` race) and upserts the Stream Chat user. Matching by `email` as well as `clerkId` prevents duplicate-key failures if an email already exists under an older `clerkId`.
 2. **User Deletion**:
    - **Inngest (`clerk/user.deleted`)**: Executes `User.deleteOne({ clerkId: id })`. (Existing `Session` documents referencing that user's `_id` are not cascade-deleted.)
 3. **Session Creation (`POST /api/sessions`)**:
