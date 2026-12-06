@@ -1,5 +1,5 @@
 import { useUser } from "@clerk/clerk-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useEndSession, useJoinSession, useSessionById } from "../hooks/useSessions";
 import { PROBLEMS } from "../data/problems";
@@ -25,6 +25,8 @@ function SessionPage() {
 
   const joinSessionMutation = useJoinSession();
   const endSessionMutation = useEndSession();
+  const attemptedJoinRef = useRef(null);
+  const { mutate: joinSession } = joinSessionMutation;
 
   const session = sessionData?.session;
   const isHost = session?.host?.clerkId === user?.id;
@@ -49,9 +51,12 @@ function SessionPage() {
   useEffect(() => {
     if (!session || !user || loadingSession) return;
     if (isHost || isParticipant) return;
+    if (session.status !== "active" || session.participant) return;
+    if (attemptedJoinRef.current === id) return;
 
-    joinSessionMutation.mutate(id, { onSuccess: refetch });
-  }, [session, user, loadingSession, isHost, isParticipant, id]);
+    attemptedJoinRef.current = id;
+    joinSession(id, { onSuccess: refetch });
+  }, [session, user, loadingSession, isHost, isParticipant, id, joinSession, refetch]);
 
   // redirect the "participant" when session ends
   useEffect(() => {
@@ -126,8 +131,10 @@ function SessionPage() {
                             session?.difficulty
                           )}`}
                         >
-                          {session?.difficulty.slice(0, 1).toUpperCase() +
-                            session?.difficulty.slice(1) || "Easy"}
+                          {session?.difficulty
+                            ? session.difficulty.slice(0, 1).toUpperCase() +
+                              session.difficulty.slice(1)
+                            : "Easy"}
                         </span>
                         {isHost && session?.status === "active" && (
                           <button
